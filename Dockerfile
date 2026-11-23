@@ -56,14 +56,16 @@ RUN R -e "install.packages(c( \
     ), Ncpus = 2)"
 
 # ── BayGMST R package ───────────────────────────────────────────────────────
-# Installed from paleopresto/BayGMST_R at 0.1.0.9000 (branch
-# fix-reduce-proxies-na-screen): 0.1.0 plus reduce_proxies screening records
-# for missingness before zero-filling gaps, which LiPDverse pools need; switch
-# to install.packages("BayGMST") once a CRAN release carries the fix. Its Stan
-# models compile at install time (instantiate), against the cmdstan above.
-ARG BAYGMST_REF=1987f99
-RUN R -e "install.packages(c('remotes','instantiate'), Ncpus = 2)" && \
-    R -e "remotes::install_github('paleopresto/BayGMST_R@${BAYGMST_REF}', upgrade = 'never', Ncpus = 2)" && \
+# BayGMST 0.1.0 from CRAN (published 2026-11-21; includes the reduce_proxies
+# missingness screen that LiPDverse pools need). rocker/r-ver:4.4.1 pins its
+# default repo to a 2024 snapshot that predates BayGMST, so install it from a
+# dated Posit Package Manager snapshot instead; already-installed dependencies
+# are left as they are. Its Stan models compile at install time (instantiate),
+# against the cmdstan above.
+ARG BAYGMST_CRAN_SNAPSHOT=https://packagemanager.posit.co/cran/2026-11-22
+RUN R -e "install.packages('instantiate', Ncpus = 2)" && \
+    R -e "install.packages('BayGMST', repos = '${BAYGMST_CRAN_SNAPSHOT}', Ncpus = 2)" && \
+    R -e "stopifnot(packageVersion('BayGMST') >= '0.1.0')" && \
     R -e "library(BayGMST); stopifnot(instantiate::stan_cmdstan_exists())"
 
 # ── Python deps for the LiPD adapter ────────────────────────────────────────
