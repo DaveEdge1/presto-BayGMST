@@ -7,6 +7,9 @@
 #       read by scripts/csv_to_netcdf.py and the viz)
 #   <out>/reconstructions/fit_post_summaries.csv
 #   <out>/reconstructions/reduced_proxy.csv
+#   <out>/reconstructions/gmst_ensemble_members.csv.gz  (BayGMST >= 0.1.1:
+#       1000 posterior members, one column each)
+#   <out>/reconstructions/parameter_draws.csv           (BayGMST >= 0.1.1)
 #   <out>/figures/reconstruction_ts.png   plot(fit): the manuscript figure
 #   <out>/figures/trace_plots.png
 #
@@ -105,6 +108,23 @@ utils::write.csv(legacy, file.path(out, "reconstructions", "gmst_reconstruction_
 post <- fit$fit$summary(variables = c("alpha0", "alpha1", "phi_R", "phi_T", "beta0",
                                       "betaG", "betaS", "betaV", "sigma_y", "sigma_z"))
 utils::write.csv(as.data.frame(post), file.path(out, "reconstructions", "fit_post_summaries.csv"), row.names = FALSE)
+
+# Posterior ensemble members (1000 thinned draws of the series; reconstructed
+# years are y_mis draws, instrumental years the proxy-only estimate) plus all
+# draws of the scalar parameters. reconstruction_ensemble() arrives in
+# BayGMST 0.1.1; skipped with a message on older versions.
+if (exists("reconstruction_ensemble", envir = asNamespace("BayGMST"))) {
+  ens <- BayGMST::reconstruction_ensemble(fit, n_members = 1000)
+  utils::write.csv(ens, gzfile(file.path(out, "reconstructions", "gmst_ensemble_members.csv.gz")),
+                   row.names = FALSE)
+  pdraws <- posterior::as_draws_df(fit$fit$draws(c("alpha0", "alpha1", "phi_R", "phi_T", "beta0",
+                                                   "betaG", "betaS", "betaV", "sigma_y", "sigma_z")))
+  utils::write.csv(as.data.frame(pdraws), file.path(out, "reconstructions", "parameter_draws.csv"),
+                   row.names = FALSE)
+} else {
+  message("[run_package.R] BayGMST ", utils::packageVersion("BayGMST"),
+          " has no reconstruction_ensemble(); ensemble members not written.")
+}
 
 ggplot2::ggsave(file.path(out, "figures", "reconstruction_ts.png"), plot(fit),
                 width = 10, height = 7, units = "in", dpi = 300, bg = "white")
