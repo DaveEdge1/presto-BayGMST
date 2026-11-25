@@ -38,6 +38,15 @@ stan_params:
   chains: 4
   parallel_chains: 2
 
+# Posterior ensemble written to reconstructions/gmst_ensemble_members.csv.gz
+# (BayGMST >= 0.1.1): n_members evenly thinned posterior draws, one column
+# each. Capped at the number of post-warmup draws, chains * iter_sampling
+# (6000 with the settings above); for 10000 members use e.g.
+# iter_sampling: 2500 with chains: 4. The file is about 9 MB per 1000
+# members for a 2000-year reconstruction.
+ensemble:
+  n_members: 1000
+
 # Reconstruction window. The script builds years <- t1:t3.
 #   t1 = first year of the full reconstruction window
 #   t2 = first year of the instrumental period (years < t2 treated as missing)

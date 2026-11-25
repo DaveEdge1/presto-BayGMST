@@ -8,7 +8,7 @@
 #   <out>/reconstructions/fit_post_summaries.csv
 #   <out>/reconstructions/reduced_proxy.csv
 #   <out>/reconstructions/gmst_ensemble_members.csv.gz  (BayGMST >= 0.1.1:
-#       1000 posterior members, one column each)
+#       ensemble$n_members posterior members, one column each)
 #   <out>/reconstructions/parameter_draws.csv           (BayGMST >= 0.1.1)
 #   <out>/figures/reconstruction_ts.png   plot(fit): the manuscript figure
 #   <out>/figures/trace_plots.png
@@ -109,12 +109,20 @@ post <- fit$fit$summary(variables = c("alpha0", "alpha1", "phi_R", "phi_T", "bet
                                       "betaG", "betaS", "betaV", "sigma_y", "sigma_z"))
 utils::write.csv(as.data.frame(post), file.path(out, "reconstructions", "fit_post_summaries.csv"), row.names = FALSE)
 
-# Posterior ensemble members (1000 thinned draws of the series; reconstructed
+# Posterior ensemble members (ensemble$n_members thinned draws, default 1000; reconstructed
 # years are y_mis draws, instrumental years the proxy-only estimate) plus all
 # draws of the scalar parameters. reconstruction_ensemble() arrives in
 # BayGMST 0.1.1; skipped with a message on older versions.
 if (exists("reconstruction_ensemble", envir = asNamespace("BayGMST"))) {
-  ens <- BayGMST::reconstruction_ensemble(fit, n_members = 1000)
+  n_req   <- as.integer(cfg$ensemble$n_members %||% 1000)
+  n_draws <- posterior::ndraws(fit$fit$draws("lp__"))
+  if (n_req > n_draws) {
+    message(sprintf(paste0("[run_package.R] ensemble: %d members requested but the fit has ",
+                           "%d post-warmup draws (chains * iter_sampling); writing %d."),
+                    n_req, n_draws, n_draws))
+    n_req <- n_draws
+  }
+  ens <- BayGMST::reconstruction_ensemble(fit, n_members = n_req)
   utils::write.csv(ens, gzfile(file.path(out, "reconstructions", "gmst_ensemble_members.csv.gz")),
                    row.names = FALSE)
   pdraws <- posterior::as_draws_df(fit$fit$draws(c("alpha0", "alpha1", "phi_R", "phi_T", "beta0",
