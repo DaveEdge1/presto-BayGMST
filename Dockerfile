@@ -55,6 +55,19 @@ RUN R -e "install.packages(c( \
         'fda','glmnet','spls','dr','superpc','matrixStats','parallel' \
     ), Ncpus = 2)"
 
+# ── BayGMST R package ───────────────────────────────────────────────────────
+# BayGMST 0.1.0 from CRAN (published 2026-11-21; includes the reduce_proxies
+# missingness screen that LiPDverse pools need). rocker/r-ver:4.4.1 pins its
+# default repo to a 2024 snapshot that predates BayGMST, so install it from a
+# dated Posit Package Manager snapshot instead; already-installed dependencies
+# are left as they are. Its Stan models compile at install time (instantiate),
+# against the cmdstan above.
+ARG BAYGMST_CRAN_SNAPSHOT=https://packagemanager.posit.co/cran/2026-11-22
+RUN R -e "install.packages('instantiate', Ncpus = 2)" && \
+    R -e "install.packages('BayGMST', repos = '${BAYGMST_CRAN_SNAPSHOT}', Ncpus = 2)" && \
+    R -e "stopifnot(packageVersion('BayGMST') >= '0.1.0')" && \
+    R -e "library(BayGMST); stopifnot(instantiate::stan_cmdstan_exists())"
+
 # ── Python deps for the LiPD adapter ────────────────────────────────────────
 # scripts/lipd_to_baygmst.py uses the original `lipd` (LiPD-utilities)
 # library — same one Holocene DA's da_load_proxies.py uses — because it
