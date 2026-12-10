@@ -1,3 +1,6 @@
+<!-- moved-to-paleopresto -->
+> **Moved:** this repository now lives at [paleopresto/presto-2k-BayGMST](https://github.com/paleopresto/presto-2k-BayGMST). This copy is kept so that existing runs and links keep working; new changes go to paleopresto/presto-2k-BayGMST.
+
 # PReSto BayGMST Template
 
 A [PReSto](https://paleopresto.com) (Paleoclimate Reconstruction Storehouse) template for the **Bayesian Global Mean Surface Temperature** reconstruction of Bagwell et al. (2025), packaged for automated execution via GitHub Actions.
